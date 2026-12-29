@@ -52,6 +52,7 @@ function animateUnderline() {
   underline.setAttribute('d', scribbles[frame])
   if (reduced.matches || document.hidden) return
   scribbleTimer = setInterval(() => {
+    if (document.body.classList.contains('erm')) return
     frame = (frame + 1) % scribbles.length
     underline.setAttribute('d', scribbles[frame])
   }, 1600 / 3)
@@ -80,7 +81,7 @@ if (window.publicEmail) {
 let mailAngle = (Math.random() < .5 ? -1 : 1) * (2.1 + Math.random() * 1.9)
 email.style.setProperty('--angle', mailAngle + 'deg')
 email.addEventListener('animationiteration', event => {
-  if (event.animationName !== 'email-jitter') return
+  if (event.animationName !== 'email-jitter' || document.body.classList.contains('erm')) return
   const inward = Math.random() < .65
   const step = inward ? 1 + Math.random() * 1.6 : .5 + Math.random() * 1.5
   const delta = inward || Math.abs(mailAngle) + step > 5 ? -step : step
@@ -166,7 +167,7 @@ laptopMascot.onclick = async () => {
   const choice = expressions[Math.floor(Math.random()*expressions.length)]
   const illustration = laptopMascot.querySelector('span')
   const isErm = choice.poses.length === 2
-  if (isErm) laptopMascot.classList.add('erm')
+  if (isErm) document.body.classList.add('erm')
   try {
     choice.face ??= await loadFace(choice)
     const {svg, draw} = choice.face
@@ -184,9 +185,9 @@ laptopMascot.onclick = async () => {
     })
     await transition(0, 1)
     if (isErm) {
-      await sleep(350)
+      await sleep(450)
       await transition(1, 2, 1600)
-      await sleep(700)
+      await sleep(600)
     } else {
       await sleep(1400)
     }
@@ -202,7 +203,7 @@ laptopMascot.onclick = async () => {
   } catch {
     console.warn('Could not load expression')
   } finally {
-    laptopMascot.classList.remove('erm')
+    document.body.classList.remove('erm')
     reacting = false
   }
 }
