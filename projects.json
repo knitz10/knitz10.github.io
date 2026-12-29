@@ -1,0 +1,29 @@
+[
+  {
+    "source": "github",
+    "repo": "knitz10/SteamReviewsCsv",
+    "description": {
+      "pl": "Pobiera recenzje gier ze Steama i zapisuje je w pliku CSV.",
+      "en": "Downloads game reviews from Steam and saves them as a CSV file."
+    },
+    "fallbackTopics": ["csv", "csv-export", "steam", "steam-api", "steam-review", "steam-reviews"]
+  },
+  {
+    "source": "github",
+    "repo": "knitz10/steamworks-reference-style",
+    "description": {
+      "pl": "Skill do pisania dokumentacji API na wzór Steamworks. Zaczyna od metody i jej parametrów.",
+      "en": "A skill for writing API docs in the style of Steamworks. Each entry starts with the method and its parameters."
+    },
+    "fallbackTopics": ["docs", "documentation", "skill", "skill-md", "skills"]
+  },
+  {
+    "source": "github",
+    "repo": "knitz10/avalonia-zeal-docset",
+    "description": {
+      "pl": "Przygotowuje dokumentację Avalonii do przeglądania offline w Zeal.",
+      "en": "Packages the Avalonia docs for offline reading in Zeal."
+    },
+    "fallbackTopics": ["avalonia", "dash", "dash-docset", "docset", "zeal", "zeal-docset"]
+  }
+]
