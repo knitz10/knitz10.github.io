@@ -1,4 +1,5 @@
 const mascot = document.querySelector('#mascot')
+const laptopMascot = document.querySelector('#laptop-mascot')
 const list = document.querySelector('#projects')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const switches = document.querySelectorAll('.languages button')
@@ -16,6 +17,7 @@ function selectLanguage(lang) {
   document.documentElement.lang = lang
   for (const button of switches) button.setAttribute('aria-pressed',button.lang === lang)
   for (const [node,value] of localized) translate(node,value)
+  laptopMascot.setAttribute('aria-label',lang === 'pl' ? 'Zmień minę' : 'Change expression')
   mascot.title = lang === 'pl' ? 'Przywitaj się' : 'Say hi'
   mascot.setAttribute('aria-label',mascot.title)
   try { localStorage.setItem('language',lang) } catch {}
@@ -35,6 +37,8 @@ function tiltTags(list) {
   let sign = Math.random() < .5 ? 1 : -1
   for (const tag of list.children) {
     tag.style.setProperty('--tilt', sign * (1.5 + Math.random() * 4) + 'deg')
+    tag.style.setProperty('--beat', (3 + Math.random() * 2) + 's')
+    tag.style.setProperty('--phase', -Math.random() * 5 + 's')
     sign *= -1
   }
 }
@@ -46,28 +50,20 @@ if (window.publicEmail) {
   email.querySelector('span').append(window.publicEmail)
   email.hidden = false
 }
-let direction = Math.random() < .5 ? -1 : 1
-function tilt() {
-  email.style.setProperty('--angle', direction * (2 + Math.random() * 4) + 'deg')
-}
-tilt()
-email.addEventListener('pointerenter', event => {
-  if (event.buttons || event.pointerType === 'touch') return
-  direction *= -1
-  tilt()
-})
-const cancelPress = () => email.classList.remove('pressed')
-email.addEventListener('pointerdown', event => {
-  if (event.isPrimary && event.button === 0) email.classList.add('pressed')
-})
-for (const type of ['pointerleave', 'pointercancel', 'dragstart']) {
-  email.addEventListener(type, cancelPress)
-}
-window.addEventListener('blur', cancelPress)
-window.addEventListener('pointerup', cancelPress, true)
-email.addEventListener('click', () => {
-  cancelPress()
-  email.classList.toggle('inverted')
+let mailAngle = (Math.random() < .5 ? -1 : 1) * (2.1 + Math.random() * 1.9)
+email.style.setProperty('--angle', mailAngle + 'deg')
+email.addEventListener('animationiteration', event => {
+  if (event.animationName !== 'email-jitter') return
+  const inward = Math.random() < .65
+  const step = inward ? 1 + Math.random() * 1.6 : .5 + Math.random() * 1.5
+  const delta = inward || Math.abs(mailAngle) + step > 5 ? -step : step
+  const next = mailAngle + Math.sign(mailAngle) * delta
+  // Toss a coin only when the next tilt would be too close to level.
+  mailAngle = Math.abs(next) <= 1
+    ? (Math.random() < .5 ? -1 : 1) * (2.1 + Math.random() * 1.9)
+    : next
+  email.style.setProperty('--angle', mailAngle + 'deg')
+  email.style.setProperty('--offset', Math.floor(Math.random() * 3) - 1 + 'px')
 })
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -79,22 +75,122 @@ const loader = () => {
   return img
 }
 
+// Each entry has one chance, even when it contains multiple poses.
+const expressions = [
+  {poses: ['assets/mascot_XD.svg'], ids: ['path7','path8','path13'], xd: true},
+  {poses: ['assets/mascot_wink.svg'], ids: ['path2','path11','path12']},
+  {poses: ['assets/mascot_mischevious.svg'], ids: ['path10','path11','path12'], brows: ['path3','path4']},
+  {poses: ['assets/mascot_erm1.svg','assets/mascot_erm2.svg'], ids: ['path10','path11','path4']}
+]
+async function artwork(url) {
+  const response = await fetch(url)
+  if (!response.ok) throw Error(response.status)
+  return new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement
+}
+
+function shape(path) {
+  const length = path.getTotalLength()
+  return {
+    d: path.getAttribute('d'),
+    width: parseFloat(path.style.strokeWidth),
+    points: Array.from({length: 81}, (_, i) => path.getPointAtLength(length * i / 80))
+  }
+}
+
+async function loadFace({poses, ids, xd, brows = []}) {
+  const [svg, ...faces] = await Promise.all(['assets/mascot.svg', ...poses].map(artwork))
+  svg.setAttribute('aria-hidden', 'true')
+  const eyebrows = brows.map(id => faces[0].querySelector('#' + id))
+  svg.append(...eyebrows)
+  const features = ['path10','path11','path12'].map((id,i) => {
+    const path = svg.querySelector('#' + id)
+    const shapes = [shape(path), ...faces.map(face => shape(face.querySelector('#' + ids[i])))]
+    const shift = xd && [[1,21],[-52,23]][i]
+    return {path, shapes, shift}
+  })
+  return {svg, draw(from, to, progress) {
+    for (const brow of eyebrows) brow.style.opacity = from ? 1-progress : progress
+    for (const {path, shapes, shift} of features) {
+      const start = shapes[from], end = shapes[to]
+      if (start.d === end.d) continue
+      const travel = shift ? Math.min(1, progress/.42) : 0
+      const morph = xd ? Math.max(0, (progress-.36)/.64) : progress
+      const mix = (a,b) => a + (b-a)*morph
+      const [dx,dy] = shift || [0,0]
+      const d = progress === 0 ? start.d : progress === 1 ? end.d :
+        'M' + start.points.map(({x,y},i) =>
+          mix(x+dx*travel,end.points[i].x) + ' ' + mix(y+dy*travel,end.points[i].y)).join('L')
+      path.setAttribute('d', d)
+      path.style.strokeWidth = mix(start.width,end.width)
+    }
+  }}
+}
+
+let reacting = false
+laptopMascot.onclick = async () => {
+  if (reacting) return
+  reacting = true
+  const choice = expressions[Math.floor(Math.random()*expressions.length)]
+  const illustration = laptopMascot.querySelector('span')
+  const isErm = choice.poses.length === 2
+  if (isErm) illustration.style.animationPlayState = 'paused'
+  try {
+    choice.face ??= await loadFace(choice)
+    const {svg, draw} = choice.face
+    illustration.replaceChildren(svg)
+    const transition = (from, to, duration = 295, reverse = false) => new Promise(resolve => {
+      const began = performance.now()
+      function step(now) {
+        const t = reduced.matches ? 1 : Math.min(1, (now-began)/duration)
+        const progress = from === 1 && to === 2 ? t*t*(6-8*t+3*t*t) : t*t*(3-2*t)
+        draw(from, to, reverse ? 1-progress : progress)
+        if (t < 1) requestAnimationFrame(step)
+        else resolve()
+      }
+      step(began)
+    })
+    await transition(0, 1)
+    if (isErm) {
+      await sleep(350)
+      await transition(1, 2, 1600)
+      await sleep(700)
+    } else {
+      await sleep(1400)
+    }
+    await transition(0, choice.poses.length, 295, true)
+    if (isErm && !reduced.matches) {
+      await sleep(200)
+      const sway = illustration.getAnimations()[0]
+      if (sway) {
+        const beat = sway.effect.getTiming().duration / 2
+        sway.currentTime = (Math.floor(sway.currentTime / beat) + 1) * beat
+      }
+    }
+  } catch {
+    console.warn('Could not load expression')
+  } finally {
+    if (isErm) illustration.style.animationPlayState = ''
+    reacting = false
+  }
+}
+
 let waving = false
 mascot.onclick = async () => {
   if (waving || reduced.matches) return
   waving = true
   const wave = new Image()
+  wave.className = 'wave'
+  wave.alt = ''
   let url
   try {
-    const response = await fetch("assets/mascot-wave.svg")
+    const response = await fetch('assets/mascot-wave.svg', {cache: 'no-cache'})
     if (!response.ok) throw Error(response.status)
     url = URL.createObjectURL(await response.blob())
     wave.src = url
     await wave.decode()
-    const original = mascot.querySelector("img")
-    original.replaceWith(wave)
+    // The SVG holds its last frame. Only replace it when replaying.
+    mascot.replaceChildren(wave)
     await sleep(2350)
-    wave.replaceWith(original)
   } catch {
     console.warn("Could not load mascot wave")
   } finally {
