@@ -31,6 +31,7 @@ jobs:
           node -e "require('./projects.json').map(project => project.source)"
           mkdir _site
           cp -r index.html portfolio.css portfolio.js projects.json assets _site/
+          install -Dm644 .well-known/discord _site/.well-known/discord
           node - <<'JS'
           const email = process.env.PUBLIC_EMAIL
           if (!email || !email.includes('@')) throw Error('Set PUBLIC_EMAIL in repository variables')
@@ -39,5 +40,6 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
+          include-hidden-files: true
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
