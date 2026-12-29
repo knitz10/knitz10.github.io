@@ -132,6 +132,8 @@ p {margin:6px 0 0;color:#494949;line-height:1.45}
   }
   .spark + .spark {animation: spark-twinkle 3.1s steps(1,end) -1s reverse infinite}
   .rays path {animation:ray-pulse 2.5s steps(1,end) infinite}
+  #laptop-mascot.erm span,
+  #laptop-mascot.erm + svg :is(.spark, .rays path) {animation-play-state:paused}
 }
 @keyframes mascot-sway {
   0%, 100% {rotate:-1deg}

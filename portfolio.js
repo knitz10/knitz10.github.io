@@ -80,6 +80,7 @@ const expressions = [
   {poses: ['assets/mascot_XD.svg'], ids: ['path7','path8','path13'], xd: true},
   {poses: ['assets/mascot_wink.svg'], ids: ['path2','path11','path12']},
   {poses: ['assets/mascot_mischevious.svg'], ids: ['path10','path11','path12'], brows: ['path3','path4']},
+  {poses: ['assets/mascot.svg'], ids: ['path10','path11','path12'], closedEyes: true},
   {poses: ['assets/mascot_erm1.svg','assets/mascot_erm2.svg'], ids: ['path10','path11','path4']}
 ]
 async function artwork(url) {
@@ -97,9 +98,14 @@ function shape(path) {
   }
 }
 
-async function loadFace({poses, ids, xd, brows = []}) {
+async function loadFace({poses, ids, xd, closedEyes, brows = []}) {
   const [svg, ...faces] = await Promise.all(['assets/mascot.svg', ...poses].map(artwork))
   svg.setAttribute('aria-hidden', 'true')
+  if (closedEyes) {
+    // The smiling eyes from the wave, in the resting mascot's coordinates.
+    faces[0].querySelector('#path10').setAttribute('d', 'M205 196 C215 182.09 222 167.11 231 158.55 C233 168.18 234 185.3 236 200.28')
+    faces[0].querySelector('#path11').setAttribute('d', 'M297 213 C306 201.23 319 185.18 326 179.83 C331 184.11 331 208.72 333 223.7')
+  }
   const eyebrows = brows.map(id => faces[0].querySelector('#' + id))
   svg.append(...eyebrows)
   const features = ['path10','path11','path12'].map((id,i) => {
@@ -133,7 +139,7 @@ laptopMascot.onclick = async () => {
   const choice = expressions[Math.floor(Math.random()*expressions.length)]
   const illustration = laptopMascot.querySelector('span')
   const isErm = choice.poses.length === 2
-  if (isErm) illustration.style.animationPlayState = 'paused'
+  if (isErm) laptopMascot.classList.add('erm')
   try {
     choice.face ??= await loadFace(choice)
     const {svg, draw} = choice.face
@@ -169,7 +175,7 @@ laptopMascot.onclick = async () => {
   } catch {
     console.warn('Could not load expression')
   } finally {
-    if (isErm) illustration.style.animationPlayState = ''
+    laptopMascot.classList.remove('erm')
     reacting = false
   }
 }
