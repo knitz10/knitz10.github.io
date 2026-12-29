@@ -33,6 +33,33 @@ if (!['pl','en'].includes(language)) {
 }
 selectLanguage(language)
 
+// Update the SVG attribute directly so the drawing also moves in Safari.
+const underline = document.querySelector('h1 span path')
+const scribbles = [
+  underline.getAttribute('d'),
+  'M5 24Q119 3 291 5Q154 13 40 30Q164 15 278 20',
+  'M3 27Q105 0 296 8Q141 10 47 32Q176 12 270 17',
+  'M6 28Q127 -2 287 7Q162 14 51 30Q153 11 283 19',
+  'M7 25Q114 4 293 6Q149 12 42 29Q169 16 276 19',
+  'M4 28Q111 1 295 9Q157 10 45 31Q173 12 272 16',
+  'M4 23Q96 5 296 4Q134 15 37 29Q182 11 266 21',
+  'M3 25Q116 2 290 6Q144 13 39 32Q167 14 279 18'
+]
+let scribbleTimer
+function animateUnderline() {
+  clearInterval(scribbleTimer)
+  let frame = 0
+  underline.setAttribute('d', scribbles[frame])
+  if (reduced.matches || document.hidden) return
+  scribbleTimer = setInterval(() => {
+    frame = (frame + 1) % scribbles.length
+    underline.setAttribute('d', scribbles[frame])
+  }, 1600 / 3)
+}
+reduced.addEventListener('change', animateUnderline)
+document.addEventListener('visibilitychange', animateUnderline)
+animateUnderline()
+
 function tiltTags(list) {
   let sign = Math.random() < .5 ? 1 : -1
   for (const tag of list.children) {

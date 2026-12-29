@@ -96,7 +96,6 @@ p {margin:6px 0 0;color:#494949;line-height:1.45}
 .topics li:hover {background:white;color:black}
 
 @media (prefers-reduced-motion: no-preference) {
-  h1 span path {animation:scribble 4.266667s steps(1,end) infinite}
   .email span {animation:email-jitter .8s steps(1,end) infinite}
   .topics li {animation:tag-jitter var(--beat) steps(1,end) var(--phase) infinite}
 }
@@ -112,16 +111,6 @@ p {margin:6px 0 0;color:#494949;line-height:1.45}
 @keyframes email-jitter {
   from {translate:var(--offset, 0px) 0}
   to {translate:0 0}
-}
-@keyframes scribble {
-  0%, 100% {d:path("M3 26Q108 1 294 7Q148 11 44 31Q171 13 273 18")}
-  13% {d:path("M5 24Q119 3 291 5Q154 13 40 30Q164 15 278 20")}
-  25% {d:path("M3 27Q105 0 296 8Q141 10 47 32Q176 12 270 17")}
-  38% {d:path("M6 28Q127 -2 287 7Q162 14 51 30Q153 11 283 19")}
-  50% {d:path("M7 25Q114 4 293 6Q149 12 42 29Q169 16 276 19")}
-  63% {d:path("M4 28Q111 1 295 9Q157 10 45 31Q173 12 272 16")}
-  75% {d:path("M4 23Q96 5 296 4Q134 15 37 29Q182 11 266 21")}
-  88% {d:path("M3 25Q116 2 290 6Q144 13 39 32Q167 14 279 18")}
 }
 @media (prefers-reduced-motion: no-preference) {
   #laptop-mascot span {animation:mascot-sway 2s steps(1,end) infinite}
